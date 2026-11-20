@@ -1,0 +1,1 @@
+**android2rust** (`v0.1.0`) • GUAP Ecosystem (`guap.ca`) • Rust 2024 Edition • Apache-2.0 License • [Repository](https://github.com/adpaolucci/android2rust) • [Security Policy](https://github.com/adpaolucci/android2rust/blob/main/SECURITY.md)
