@@ -36,7 +36,7 @@ flowchart LR
 - **`parser.rs` & `recipe.rs`**: Bidirectional `adb` / `fastboot` / `inspect` CLI parser and `.a2r` recipe JSON + key-value parser/serializer.
 - **`forensics.rs` + submodules (`forensics/`)**: Pure-Rust offline inspection engine producing `ForensicReport` (dual `sha256` + `sha512`, `timeline: Vec<TimelineEvent>`, metadata, entries, warnings):
   - `forensics/abx.rs`: Android 12+ Binary XML (`ABX\0`) token/string-interning parser and millisecond epoch timeline extractor.
-  - `forensics/axml.rs`: Structured binary AXML (`0x03 0x00 0x08 0x00`) & plaintext `AndroidManifest.xml` extractor (`Package Name`, SDK versions, `debuggable`, `allowBackup`, `usesCleartextTraffic`, permissions).
+  - `forensics/axml.rs`: Structured binary AXML (`0x03 0x00 0x08 0x00`) & plaintext `AndroidManifest.xml` extractor (`Package Name`, SDK versions, `debuggable`, `allowBackup`, `usesCleartextTraffic`, `testOnly`, `networkSecurityConfig`, exported component counts, permissions).
   - `forensics/ab_crypto.rs`: Encrypted `.ab` PBKDF2-HMAC-SHA1 + AES-256-CBC header inspector and lawful passphased decryption (`aes 0.9`, `cbc 0.2`, `pbkdf2 0.13`, `sha1 0.11`).
   - `forensics/bugreport.rs`: Dedicated `adb bugreport` `.zip` inspector (`dumpstate` metadata, `dumpsys package`/`usagestats`/`account`/`battery`/`wifi`, crash tombstones & ANRs).
   - APK/ZIP Central Directory, `APK Sig Block 42` (`v2`/`v3`/`v3.1`/SourceStamp), Local-vs-Central & Zip-Slip/BiDi/Janus checks, SQLite 3 (`freelist_page_count`, `user_version`, `application_id`, companion `-wal`/`-shm`/`-journal` hashing + frame counts), TAR USTAR mtimes, `shared_prefs` epochs, and `logcat` timestamping.

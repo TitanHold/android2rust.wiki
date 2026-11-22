@@ -15,7 +15,10 @@ Destructive Android operations are never executed silently across any surface:
 - **Fastboot**: `fastboot flash`, `fastboot erase`, `fastboot format`, `fastboot flashing unlock` (wipes userdata), `fastboot flashing lock` (wipes userdata), and any Fastboot invocation passing `-w`.
 - **ADB Device State**: `adb uninstall` (unless `-k` keep-data is enabled), `adb restore`, and `adb sideload`.
 - **ADB Shell**: Commands containing `rm -rf`, `rm -fr`, `rm -r `, `dd `, `pm clear`, `pm uninstall`, `cmd package uninstall`, `wipe`, `format `, or `flash_image`.
-- **Boot-Critical Partition Warnings**: Flashing `bootloader`, `aboot`, `xbl`, `abl`, `radio`, `modem`, or `efs` additionally raises `CRITICAL_PARTITION_FLASH`.
+- **Boot-Critical Partition Warnings**: Flashing `bootloader`, `aboot`, `xbl`, `abl`, `radio`, `modem`, or `efs` raises `CRITICAL_PARTITION_FLASH`; erasing or formatting them raises `CRITICAL_PARTITION_ERASE`.
+- **Safe Boundary Checks Across Parsers & Runners**:
+  - `scan_sqlite_schema_tables`, `parse_logcat_timestamp`, and `bugreport::normalize_space_ts_to_iso` enforce UTF-8 char boundaries (`floor_char_boundary` / `ceil_char_boundary` and ASCII-byte verification) so binary bytes or multi-byte sequences never trigger slice panics.
+  - `parse_log_file_with_options` sniffs only 64 header bytes first, handles UTF-16LE/BE BOM Windows logs (up to `64 MiB`), routes non-UTF-8/binary inputs directly to `InspectArtifact` (using the streaming `256 MiB` cap), and streams text logs line-by-line via `BufReader` (`1 MiB` single-line bound, `200,000` max retained lines/actions, `10,000` errors). Live `runner::execute_job_internal` enforces matching `1 MiB` line-stream caps and `200,000`/`10,000` in-memory limits while still hashing 100% of bytes.
 
 ## 2. Offline Forensic Memory, Parser & Hostile-Evidence Safety
 
@@ -42,13 +45,13 @@ Commercial mobile forensics tools have historically suffered from memory-corrupt
 
 ## 3. Chain-of-Custody Integrity, Report CSP & Companion Files
 - **Artifact & SQLite Companion Digests**: `ForensicReport::sha256` and `ForensicReport::sha512` compute dual digests of inspected artifact files; `inspect_sqlite_companion_files` automatically hashes sibling `-wal`, `-shm`, and `-journal` files and parses `-wal` frame counts without needing write access.
-- **Execution Stream Digest & Case Provenance**: `RunResult::log_sha256` and `RunResult::log_sha512` hash every streamed line of execution/inspection output alongside optional `CaseMetadata` (`case_id`, `evidence_id`, `examiner`) across HTML, JSON (`android2rust.audit.v1`), Markdown, and CSV/JSONL timelines.
+- **Execution Stream Digest, CSV Safety & Case Provenance**: `RunResult::log_sha256` and `RunResult::log_sha512` hash every streamed line alongside optional `CaseMetadata` (`case_id`, `evidence_id`, `examiner`) across HTML, JSON (`android2rust.audit.v1`), Markdown (safe backtick-fence/pipe escaping), and CSV/JSONL timelines (with CWE-1236 spreadsheet formula neutralization `'` prefixing `=`, `+`, `-`, `@`, `\t`, `\r`).
 - **Strict HTML Report CSP**: Generated HTML reports inject `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none';">`, blocking outbound fetches, frames, plugins, and form exfiltration even when opened on an internet-connected workstation.
 
 ## 4. Process Hygiene, Binary Mitigations & Atomic Persistence
 - **Windows MSVC Exploit Mitigations**: Official `x86_64-pc-windows-msvc` releases compile with `-C link-arg=/STACK:16777216 -C control-flow-guard=on -C link-arg=/CETCOMPAT` (16 MiB stack + CFG + CET Shadow Stack) and bundle `SBOM-crates.txt`.
-- **Windows Quoting**: `quote_windows_arg` handles shell metacharacters, embedded quotes, and trailing backslashes (`C:\` -> `"C:\\"`) per Windows `CommandLineToArgvW` rules.
+- **Windows Quoting & Batch Script Hardening**: `quote_windows_arg` handles shell metacharacters, embedded quotes, and trailing backslashes (`C:\` -> `"C:\\"`) per Windows `CommandLineToArgvW` rules; generated `.bat` scripts double `%` to `%%` and escape `cmd.exe` echo metacharacters (`^&`, `^|`, `^<`, `^>`, `^(`, `^)`, `^^`, `^"`, `%%`).
 - **No Console Flash**: Windows child processes (`adb`, `fastboot`, `taskkill`) are spawned with `CREATE_NO_WINDOW` (`0x0800_0000`).
-- **Two-Stage Cancellation**: CLI (`Ctrl+C`) and GUI **Stop** trigger `CancelToken`, terminating process trees (`taskkill /PID <pid> /T /F` on Windows; `kill -TERM` on Unix).
-- **Atomic Config Writes**: `ProfileStore` writes `profiles.json` and `history.json` to unique per-process/nanosecond `.tmp` files before renaming into place.
+- **Two-Stage Cancellation**: CLI (`Ctrl+C`) and GUI **Stop** trigger `CancelToken`, terminating process trees (`taskkill /PID <pid> /T /F` on Windows; `kill -TERM` on Unix) and preserving `Cancelled (-1)` priority over prior output tokens.
+- **Atomic & Loss-Safe Config Store**: `ProfileStore` propagates read/parse errors rather than overwriting corrupted `profiles.json`/`history.json` files, uses SHA-256 suffixes to prevent non-ASCII slug collisions, and writes via unique `.tmp` files before renaming into place.
 - **Configurable Diagnostics**: Logging respects `RUST_LOG` first before falling back to `--log-level`.

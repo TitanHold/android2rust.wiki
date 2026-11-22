@@ -6,8 +6,11 @@
 | :--- | :--- | :--- |
 | `TRANSPORT_OVERRIDE` | Warning | Serial `-s` is set alongside `-d` (USB) or `-e` (Emulator) |
 | `DESTRUCTIVE_OP` | Warning | Destructive ADB/Fastboot operation active (`flash`, `erase`, `format`, `unlock`, `uninstall`, `restore`, `sideload`, destructive `shell`) |
-| `CRITICAL_PARTITION_FLASH` | Warning | Boot-critical partition (`bootloader`, `aboot`, `xbl`, `abl`, `radio`, `modem`, `efs`) targeted |
+| `CRITICAL_PARTITION_FLASH` | Warning | Boot-critical partition (`bootloader`, `aboot`, `xbl`, `abl`, `radio`, `modem`, `efs`) targeted for flash |
+| `CRITICAL_PARTITION_ERASE` | Warning | Boot-critical partition (`bootloader`, `aboot`, `xbl`, `abl`, `radio`, `modem`, `efs`) targeted for erase or format |
+| `INVALID_FASTBOOT_SLOT` | Warning | Fastboot `--slot` value is outside `a`, `b`, `all`, or `other` |
 | `MISSING_INPUT_FILE` | Error | Local `.apk`, `.zip`, or `.ab` file missing |
+| `INPUT_FILE_NOT_FOUND` | Warning | Local APK/image/zip/push input path does not currently exist on disk |
 | `MISSING_ARTIFACT` | Error | Offline forensic artifact path is empty |
 | `ARTIFACT_NOT_FOUND` | Warning | Target artifact path does not exist on disk |
 | `MISSING_TRANSFER_PATHS` | Error | `adb push` missing local source or remote destination |

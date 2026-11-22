@@ -38,9 +38,9 @@ See also [smithery.yaml](https://github.com/adpaolucci/android2rust/blob/main/sm
 | `android2rust_decode_status` | `code` *(required)* | Decode numeric exit codes or Android/ADB/Fastboot tokens (e.g. `INSTALL_FAILED_VERSION_DOWNGRADE`, `DEVICE_UNAUTHORIZED`, `FASTBOOT_LOCKED`). |
 | `android2rust_profiles` | `action` (`list` \| `get` \| `save` \| `delete`), `name`, `description`, `job`, `store_dir` | Persistent CRUD over saved workflow profiles. |
 | `android2rust_inspect_artifact` | `path` *(required)*, `max_entries`, `ab_password`, `case_id`, `evidence_id`, `examiner` | Pure-Rust offline inspection of `.apk`, `.ab` (optionally decrypted), Android 12+ `ABX\0`, `bugreport` ZIP, SQLite `.db`, XML, directories, or text dumps with dual SHA-256 + SHA-512 and extracted timelines. |
-| `android2rust_dry_run` | `job`, `op`, `command`, `source`, `target`, `serial`, `slot`, `preset` | Safe non-destructive pre-flight validation + local artifact verification. |
-| `android2rust_run` | `job`, `op`, `command`, `source`, `target`, `serial`, `slot`, `preset`, `confirm_destructive` | Execute live ADB, Fastboot, or forensic jobs. **Strictly refuses** destructive jobs unless `confirm_destructive: true`. |
-| `android2rust_report` | `output` *(required)*, `format`, `timeline_output`, `log_path`, `ab_password`, `case_id`, `evidence_id`, `examiner`, `job`, `source`, `target` | Generate standalone air-gapped `html`, `json`, `markdown`, `timeline-csv`, `timeline-jsonl`, or `all` audit reports (returns `log_sha256`, `log_sha512`, `files_written`, and optional `timeline_written`). |
+| `android2rust_dry_run` | `job`, `op`, `command`, `source`, `target`, `serial`, `slot`, `preset`, `ab_password`, `case_id`, `evidence_id`, `examiner` | Safe non-destructive pre-flight validation + local artifact verification. |
+| `android2rust_run` | `job`, `op`, `command`, `source`, `target`, `serial`, `slot`, `preset`, `ab_password`, `case_id`, `evidence_id`, `examiner`, `confirm_destructive` | Execute live ADB, Fastboot, or forensic jobs. **Strictly refuses** destructive jobs unless `confirm_destructive: true`. |
+| `android2rust_report` | `output` *(required)*, `format`, `timeline_output`, `log_path`, `ab_password`, `case_id`, `evidence_id`, `examiner`, `job`, `source`, `target` | Generate validated air-gapped `html`, `json`, `markdown`, `timeline-csv`, `timeline-jsonl`, or `all` audit reports (returns `log_sha256`, `log_sha512`, `files_written`, and optional `timeline_written`). |
 
 ## Safety Refusal Gate Example
 
