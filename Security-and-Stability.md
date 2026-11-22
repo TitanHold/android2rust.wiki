@@ -25,10 +25,11 @@ Commercial mobile forensics tools have historically suffered from memory-corrupt
 - **Zero Untrusted Subprocess Execution**: Inspecting `.apk`, `.ab`, SQLite `.db`, `shared_prefs` XML, directories, or text dumps executes **100% in safe Rust** without invoking Java (`abe.jar`), `aapt2`, or `sqlite3`.
 - **Streaming Chain-of-Custody & Memory Caps**:
   - `read_artifact_streaming` hashes the **entire file** via `64 KiB` chunks for dual `ForensicReport::sha256` + `ForensicReport::sha512` while capping the in-memory structural inspection buffer at `MAX_ARTIFACT_READ_BYTES` (`256 MiB`) and adding an explicit warning when a larger artifact is truncated.
+  - `parse_log_file_with_options` sniffs only 64 header bytes first, routes non-UTF-8/binary inputs directly to `InspectArtifact` (using the streaming `256 MiB` cap), and streams text logs line-by-line via `BufReader` (1 MiB single-line bound, `200,000` max retained in-memory lines).
   - Directory traversal uses `WalkDir::new(dir).follow_links(false)` to prevent symlink loops.
   - Archive/TAR/directory entry collection is bounded by `ForensicOptions::max_entries` (default `2000`, `>= 10` configurable in UI).
   - Recursive inspection of SQLite `.db` and `AndroidManifest.xml` entries inside `.ab` TAR streams is capped at `32 MiB` per nested entry.
-  - `adb bugreport` main text inspection (`bugreport.rs`) is bounded by `MAX_BUGREPORT_TEXT_BYTES` (`64 MiB`), while binary ABX/AXML parsers bound interned strings (`MAX_ABX_INTERNED = 65_535`, `MAX_ABX_TOKENS = 200_000`) and resource string pools (`MAX_AXML_STRINGS = 200_000`, `MAX_AXML_ATTRS = 512`).
+  - `adb bugreport` main text inspection (`bugreport.rs`) is bounded by `MAX_BUGREPORT_TEXT_BYTES` (`64 MiB`), while binary ABX/AXML parsers bound interned strings (`MAX_ABX_INTERNED = 65_535`, `MAX_ABX_TOKENS = 200_000`, `MAX_ABX_DEPTH = 128`) and resource string pools/maps (`MAX_AXML_STRINGS = 200_000`, `MAX_AXML_ATTRS = 512`).
 - **Decompression-Bomb & Crypto DoS Guards**:
   - `.ab` zlib payload inflation (`read_bounded`) stops cleanly at `MAX_AB_DECOMPRESS_BYTES` (`128 MiB`) and emits a truncation warning if exceeded.
   - Encrypted `.ab` decryption (`ab_crypto.rs`) rejects headers declaring `rounds == 0` or `> MAX_PBKDF2_ROUNDS` (`2,000,000`) to prevent CPU exhaustion from forged headers.
