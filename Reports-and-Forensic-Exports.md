@@ -4,17 +4,17 @@
 
 Every live run, Dry-Run pre-flight check, offline forensic inspection, or imported log/artifact file can be rendered into standalone reports with **zero external CDN requests, fonts, or scripts**:
 
-- **HTML (`.html`)**: Single-file dark/light interactive report containing KPI cards (Devices, Packages, Props, Transfers, Bytes, Errors), full quoted command line, decoded status guidance, Pure-Rust Forensic Inspection card (metadata table, extracted permissions / SQLite tables, and **Forensic Warnings**), live JS table filter (`Filter by class, key, path, or detail...`), and SHA-256 chain-of-custody footer.
+- **HTML (`.html`)**: Single-file dark/light interactive report locked down with strict `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none';">`, containing KPI cards (Devices, Packages, Props, Transfers, Bytes, Errors), full quoted command line, decoded status guidance, Pure-Rust Forensic Inspection card (metadata table, extracted permissions / SQLite tables, and **Forensic Warnings**), live JS table filter (`Filter by class, key, path, or detail...`), and SHA-256 chain-of-custody footer.
 - **JSON (`.json`)**: Structured envelope using schema identifier `android2rust.audit.v1` with `generated_at` timestamp and complete `RunResult` + `ForensicReport`.
 - **Markdown (`.md`)**: Clean GitHub-Flavored Markdown report with summary tables, forensic metadata/warnings sections, and pipe/backtick/newline-escaped Extracted Records tables (`--format all` writes all three side by side).
 
 ### Supported Direct Log / Artifact Inputs (`parse_log_file_to_run_result`)
-Passing a file directly to `android2rust inspect <path> --report <out>` or `android2rust report --log-file <path> --output <out>` detects both text logs and binary artifacts automatically:
-- `.apk` / `.zip` (`PK\x03\x04`, `PK\x05\x06`)
-- `.ab` Android Backups (`ANDROID BACKUP\n` and `ANDROID BACKUP\r\n`, including nested SQLite 3 and `AndroidManifest.xml` scanning inside unencrypted zlib TAR payloads)
-- SQLite 3 databases (`SQLite format 3\0`, WAL flag check, `CREATE [VIRTUAL] TABLE` / `CREATE VIEW` recovery supporting `IF NOT EXISTS` and `main.` qualifiers)
-- Plain XML (`<?xml`, `<map`, `<manifest`) and binary Android AXML (`0x03 0x00 0x08 0x00`)
-- Directories (non-symlink-following walk counting all scanned files)
+Passing a file directly to `android2rust inspect <path> --report <out>` or `android2rust report --log-file <path> --output <out>` sniffs only the leading **64 bytes** first to route binary artifacts without double-reading multi-GB images:
+- `.apk` / `.zip` (`PK\x03\x04`, `PK\x05\x06`, plus Janus `dex\n`-prepended APK polyglots): Reports ZIP entries, `AndroidManifest.xml` permissions (via AXML + UTF-8 scanner), `Signature Schemes` metadata combining v1 `META-INF` and `APK Sig Block 42` (`v2`, `v3`, `v3.1`, `SourceStamp-v1`, `SourceStamp-v2`), plus tamper warnings for Zip-Slip (`..`), `NUL`, BiDi controls, Local-vs-Central header mismatches, and decompression-bomb truncation.
+- `.ab` Android Backups (`ANDROID BACKUP\n` and `ANDROID BACKUP\r\n`): Bounded (`128 MiB` max) zlib inflation + nested SQLite 3 and `AndroidManifest.xml` scanning + TAR path/symlink traversal checks.
+- SQLite 3 databases (`SQLite format 3\0`): Extracts page size, page count, `Freelist Pages`, `User Version`, `Application ID`, WAL mode, `CREATE [VIRTUAL] TABLE` / `CREATE VIEW` recovery (`IF NOT EXISTS` and `main.` supported), and automatically records sibling `-wal`, `-shm`, and `-journal` `SQLite Companion` entries with independent SHA-256 hashes and `-wal` frame counts.
+- Plain XML (`<?xml`, `<map`, `<manifest`) and binary Android AXML (`0x03 0x00 0x08 0x00`).
+- Directories (non-symlink-following walk counting all scanned files).
 - `adb devices -l`, `getprop`, `pm list packages`, `pull`/`push`, `fastboot`, and `logcat` text dumps.
 
 ## 2. Portable `.a2r` Recipes

@@ -46,3 +46,26 @@ flowchart LR
 - **`android2rust-report`**: Emits self-contained air-gapped HTML, JSON (`android2rust.audit.v1`), and Markdown reports from live runs, logs, or raw `.apk`/`.ab`/`.db` artifacts.
 - **`android2rust-mcp`**: Exposes 10 JSON-RPC 2.0 tools over `stdio` (`2024-11-05`) with strict `confirm_destructive: true` enforcement.
 - **`android2rust-cli`, `android2rust-win32`, `android2rust-iced`**: Unified 12-subcommand CLI and twin native desktop consoles.
+
+## Memory-Safety Boundary (`#![forbid(unsafe_code)]`)
+
+Six of the seven workspace crates compile with `#![forbid(unsafe_code)]` at every crate root (`core`, `runner`, `report`, `mcp` lib + bin, `cli`, and `iced`):
+
+| Crate | `unsafe_code` Policy | Rationale |
+|---|---|---|
+| `android2rust-core` | `#![forbid(unsafe_code)]` | Binary format parsers (APK/ZIP, AXML, `.ab` zlib/TAR, SQLite 3, WAL, XML) ingest potentially hostile evidence |
+| `android2rust-runner` | `#![forbid(unsafe_code)]` | Process spawning (`adb`, `fastboot`, `scrcpy`), SHA-256 hashing, path validation |
+| `android2rust-report` | `#![forbid(unsafe_code)]` | Log sniffing and HTML/JSON/CSV/TXT bundle emission with strict CSP |
+| `android2rust-mcp` | `#![forbid(unsafe_code)]` | JSON-RPC stdio server and AI tool parameter dispatch |
+| `android2rust-cli` | `#![forbid(unsafe_code)]` | CLI argument parsing and stdout/JSON rendering |
+| `android2rust-iced` | `#![forbid(unsafe_code)]` | Cross-platform desktop GUI |
+| `android2rust-win32` | Restricted to Win32 FFI only | Native Windows Common Controls windowing (`SendMessage` marshaling) |
+
+## Hardened Offline Forensic Pipeline (`forensics.rs`)
+
+Because malicious devices or tampered backups can carry crafted parser exploits (as highlighted by public disclosures of forensic-suite parser vulnerabilities such as Signal's April 2021 Cellebrite analysis), `android2rust-core::forensics` separates untrusted file parsing from all FFI and bounds every stage:
+
+1. **Streaming SHA-256 + Bounded Memory (`256 MiB`)**: `inspect_artifact` streams the full file in `64 KiB` chunks for complete SHA-256 chain-of-custody hashing while capping the in-memory structural buffer at `MAX_ARTIFACT_READ_BYTES` (`256 MiB`), emitting an explicit truncation warning for oversized images.
+2. **Magic-First Sniffing (`64 B`)**: `android2rust-report::parse_log_file_to_run_result` reads a `64`-byte header first to route binary artifacts (`ANDROID BACKUP`, `SQLite format 3\0`, `PK\x03\x04`, `PK\x05\x06`, `dex\n`, `AXML`) directly to `InspectArtifact` without double-reading multi-GB blobs.
+3. **Bounded Decompression**: `read_bounded` enforces hard caps of `128 MiB` (`MAX_AB_DECOMPRESS_BYTES`) on `.ab` zlib streams and `32 MiB` (`MAX_ZIP_ENTRY_DECOMPRESS_BYTES`) on individual ZIP/APK entries.
+4. **APK Signature Block & SQLite Companion Correlation**: Parses `APK Sig Block 42` (`v2`, `v3`, `v3.1`, `SourceStamp-v1`/`v2`), inspects SQLite `freelist_page_count` / `user_version` / `application_id`, and streams sibling `-wal`, `-shm`, and `-journal` files for frame counts and independent SHA-256 digests.
