@@ -25,11 +25,11 @@ Invoking `android2rust` with no arguments launches the platform-default GUI (`an
 3. **`build`** — Validate configuration and print the normalized command, plus optional exports: `--export-recipe`, `--export-bat`, `--export-ps1`, `--export-sh`, `--export-schtasks`, `--task-name`, `--json`.
 4. **`parse <INPUT> [--recipe] [--json]`** — Parse a raw `adb`/`fastboot`/`inspect` command string (or `.a2r` file with `--recipe`) into a normalized command, validation findings, and JSON `AndroidJob`.
 5. **`decode <CODE> [--json]`** — Decode numeric exit codes (`0`, `1`, `127`, `255`, `-1`) and Android/ADB/Fastboot error tokens (`DEVICE_UNAUTHORIZED`, `INSTALL_FAILED_*`, `FASTBOOT_LOCKED`, `FASTBOOT_PARTITION_NOT_FOUND`, etc.).
-6. **`inspect <PATH> [--report <OUT>] [--format html|json|markdown|all] [--json]`** — Pure-Rust single-pass offline forensic inspection of `.apk`, `.ab`, SQLite `.db`, XML / AXML, directories, or log dumps (displays warnings and SHA-256 chain-of-custody).
-7. **`dry-run [--report <OUT>] [--report-format html|json|markdown|all] [--json]`** — Safe non-destructive pre-flight validation and local artifact pre-verification.
-8. **`run [-y|--yes] [--report <OUT>] [--report-format ...] [--json]`** — Execute a job with live streaming telemetry, stderr/status auto-decoding, persistent run history, and mandatory `--yes` confirmation for destructive operations.
+6. **`inspect <PATH> [--report <OUT>] [--format html|json|markdown|timeline-csv|timeline-jsonl|all] [--timeline <FILE>] [--password <PASS>] [--case-id <ID>] [--evidence-id <ID>] [--examiner <NAME>] [--json]`** — Pure-Rust single-pass offline forensic inspection of `.apk`, `.ab` (optionally decrypted with `--password` or `ANDROID2RUST_AB_PASSWORD`), Android 12+ `ABX\0`, `adb bugreport` `.zip`, SQLite `.db`, XML / AXML, directories, or log dumps (displays warnings, timeline count, case provenance, and dual SHA-256 + SHA-512 hashes).
+7. **`dry-run [--report <OUT>] [--report-format ...] [--timeline <FILE>] [--case-id <ID>] [--evidence-id <ID>] [--examiner <NAME>] [--json]`** — Safe non-destructive pre-flight validation and local artifact pre-verification.
+8. **`run [-y|--yes] [--report <OUT>] [--report-format ...] [--timeline <FILE>] [--case-id <ID>] [--evidence-id <ID>] [--examiner <NAME>] [--json]`** — Execute a job with live streaming telemetry, stderr/status auto-decoding, persistent run history, and mandatory `--yes` confirmation for destructive operations.
 9. **`profile <ACTION>`** — Manage `%APPDATA%\android2rust\profiles.json`: `list [--json]`, `show <NAME> [--json]`, `save <NAME> [--description ...]`, `delete <NAME>`, `import-recipe <NAME> <FILE>`, `export-recipe <NAME> <OUT>`.
-10. **`report --log-file <PATH> --output <OUT> [--format html|json|markdown|all]`** — Convert existing ADB/Fastboot logs or binary Android artifacts into air-gapped audit bundles.
+10. **`report --log-file <PATH> --output <OUT> [--format html|json|markdown|timeline-csv|timeline-jsonl|all] [--timeline <FILE>] [--password <PASS>] [--case-id <ID>] [--evidence-id <ID>] [--examiner <NAME>]`** — Convert existing ADB/Fastboot logs or binary Android artifacts into air-gapped audit bundles and chronological timelines.
 11. **`mcp`** — Start the JSON-RPC 2.0 `stdio` MCP server (`android2rust-mcp`).
 12. **`gui [--iced] [--source <PATH>] [--target <TARGET>] [--serial <SERIAL>] [--recipe <FILE>] [--profile <NAME>]`** — Launch the desktop GUI (`--iced` forces the Iced interface on Windows).
 
@@ -39,8 +39,11 @@ Invoking `android2rust` with no arguments launches the platform-default GUI (`an
 # Parse pm disable-user with explicit --user ID
 android2rust parse "adb shell pm disable-user --user 10 com.example.bloat" --json
 
-# Offline inspection of an .ab backup with full HTML + JSON + Markdown audit bundle
-android2rust inspect "C:\Evidence\backup.ab" --report "C:\Evidence\audit_bundle" --format all
+# Offline inspection of an encrypted .ab backup with case provenance, HTML+JSON+MD bundle, and CSV timeline
+android2rust inspect "C:\Evidence\backup.ab" --password "backup_pass" --case-id "IR-2026-09" --evidence-id "PIXEL-01" --examiner "A. Examiner" --report "C:\Evidence\audit_bundle" --format all --timeline "C:\Evidence\timeline.csv"
+
+# Inspect an Android 12+ ABX file or bugreport ZIP and emit a JSONL timeline
+android2rust inspect "C:\Evidence\bugreport.zip" --timeline "C:\Evidence\events.jsonl" --json
 
 # Dry-run before flashing a partition on slot b
 android2rust dry-run --op fastboot-flash --slot b --source boot.img --target init_boot

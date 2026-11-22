@@ -1,6 +1,6 @@
 # Workspace Architecture
 
-`android2rust` is structured as a modular **7-crate Cargo workspace** (`edition = "2024"`, resolver `2`), templated directly on `robocopy2rust`.
+`android2rust` is structured as a modular **7-crate Cargo workspace** (`edition = "2024"`, MSRV `1.89`, resolver `2`), templated directly on `robocopy2rust`.
 
 ```mermaid
 flowchart LR
@@ -31,20 +31,21 @@ flowchart LR
 ```
 
 ## 1. `android2rust-core`
-- **`model.rs`**: `AndroidJob`, `ToolFamily` (`Adb`, `Fastboot`, `Forensics`), `TransportMode` (`Auto`, `Usb`, `Emulator`, `Serial`, `TransportId`), 27 `AndroidOperation` variants, typed option structs (`PackageOptions`, `TransferOptions`, `LogcatOptions`, `BackupOptions`, `FastbootOptions`, `ForensicOptions`), and `is_destructive()` / `destructive_reasons()`.
+- **`model.rs`**: `AndroidJob`, `ToolFamily` (`Adb`, `Fastboot`, `Forensics`), `TransportMode` (`Auto`, `Usb`, `Emulator`, `Serial`, `TransportId`), 27 `AndroidOperation` variants, typed option structs (`PackageOptions`, `TransferOptions`, `LogcatOptions`, `BackupOptions`, `FastbootOptions`, `ForensicOptions` with `CaseMetadata` and non-serialized `#[serde(skip)] ab_password`), and `is_destructive()` / `destructive_reasons()`.
 - **`command.rs`**: Windows `CommandLineToArgvW` backslash-safe quoting (`quote_windows_arg`), POSIX quoting (`quote_posix_arg`), `build_args`, `format_command_line`, `.bat`, `.ps1`, `.sh`, and `schtasks` script generators.
 - **`parser.rs` & `recipe.rs`**: Bidirectional `adb` / `fastboot` / `inspect` CLI parser and `.a2r` recipe JSON + key-value parser/serializer.
-- **`forensics.rs`**: Pure-Rust offline inspection engine:
-  - `.ab` Android Backup (`ANDROID BACKUP\n` header, zlib inflation via `flate2`, POSIX USTAR TAR header walker).
-  - `.apk` / ZIP central directory & local file header parser, `AndroidManifest.xml` binary AXML UTF-16LE + ASCII `android.permission.*` scanner, DEX & native `.so` ABI inventory.
-  - SQLite 3 (`SQLite format 3\0`) page-size, WAL mode, encoding, and `CREATE TABLE` schema scanner.
-  - `shared_prefs` XML key extraction, directory tree walk (`walkdir`), and `getprop`/`logcat` dump analysis with SHA-256 chain-of-custody hashing.
+- **`forensics.rs` + submodules (`forensics/`)**: Pure-Rust offline inspection engine producing `ForensicReport` (dual `sha256` + `sha512`, `timeline: Vec<TimelineEvent>`, metadata, entries, warnings):
+  - `forensics/abx.rs`: Android 12+ Binary XML (`ABX\0`) token/string-interning parser and millisecond epoch timeline extractor.
+  - `forensics/axml.rs`: Structured binary AXML (`0x03 0x00 0x08 0x00`) & plaintext `AndroidManifest.xml` extractor (`Package Name`, SDK versions, `debuggable`, `allowBackup`, `usesCleartextTraffic`, permissions).
+  - `forensics/ab_crypto.rs`: Encrypted `.ab` PBKDF2-HMAC-SHA1 + AES-256-CBC header inspector and lawful passphased decryption (`aes 0.9`, `cbc 0.2`, `pbkdf2 0.13`, `sha1 0.11`).
+  - `forensics/bugreport.rs`: Dedicated `adb bugreport` `.zip` inspector (`dumpstate` metadata, `dumpsys package`/`usagestats`/`account`/`battery`/`wifi`, crash tombstones & ANRs).
+  - APK/ZIP Central Directory, `APK Sig Block 42` (`v2`/`v3`/`v3.1`/SourceStamp), Local-vs-Central & Zip-Slip/BiDi/Janus checks, SQLite 3 (`freelist_page_count`, `user_version`, `application_id`, companion `-wal`/`-shm`/`-journal` hashing + frame counts), TAR USTAR mtimes, `shared_prefs` epochs, and `logcat` timestamping.
 - **`validation.rs`, `status_code.rs`, `presets.rs`, `profiles.rs`**: Validation diagnostics, Android/ADB/Fastboot status decoder, 8 built-in presets, and atomic `ProfileStore` under `%APPDATA%\android2rust`.
 
 ## 2. `android2rust-runner`, `android2rust-report`, `android2rust-mcp`, `android2rust-cli` & Dual GUIs
-- **`android2rust-runner`**: Locates `adb` and `fastboot` across `PATH`, `ANDROID_HOME`, `ANDROID_SDK_ROOT`, and standard SDK directories; streams `\r`/`\n` lines with `CREATE_NO_WINDOW` on Windows; parses devices, properties, packages, transfer `%`, logcat, and fastboot progress; executes Dry-Run pre-flight and offline forensic jobs directly.
-- **`android2rust-report`**: Emits self-contained air-gapped HTML, JSON (`android2rust.audit.v1`), and Markdown reports from live runs, logs, or raw `.apk`/`.ab`/`.db` artifacts.
-- **`android2rust-mcp`**: Exposes 10 JSON-RPC 2.0 tools over `stdio` (`2024-11-05`) with strict `confirm_destructive: true` enforcement.
+- **`android2rust-runner`**: Locates `adb` and `fastboot` across `PATH`, `ANDROID_HOME`, `ANDROID_SDK_ROOT`, and standard SDK directories; streams `\r`/`\n` lines with `CREATE_NO_WINDOW` on Windows; parses devices, properties, packages, transfer `%`, logcat, and fastboot progress; executes Dry-Run pre-flight and offline forensic jobs directly with dual `log_sha256` / `log_sha512` and `CaseMetadata`.
+- **`android2rust-report`**: Emits self-contained air-gapped HTML, JSON (`android2rust.audit.v1`), Markdown reports, and chronological CSV/JSONL timelines (`report::timeline`) from live runs, logs, or raw `.apk`/`.ab`/`ABX`/`bugreport.zip`/`.db` artifacts.
+- **`android2rust-mcp`**: Exposes 10 JSON-RPC 2.0 tools over `stdio` (`2024-11-05`) with strict `confirm_destructive: true` enforcement plus case provenance, `.ab` passphrase, and timeline export parameters.
 - **`android2rust-cli`, `android2rust-win32`, `android2rust-iced`**: Unified 12-subcommand CLI and twin native desktop consoles.
 
 ## Memory-Safety Boundary (`#![forbid(unsafe_code)]`)
@@ -65,7 +66,7 @@ Six of the seven workspace crates compile with `#![forbid(unsafe_code)]` at ever
 
 Because malicious devices or tampered backups can carry crafted parser exploits (as highlighted by public disclosures of forensic-suite parser vulnerabilities such as Signal's April 2021 Cellebrite analysis), `android2rust-core::forensics` separates untrusted file parsing from all FFI and bounds every stage:
 
-1. **Streaming SHA-256 + Bounded Memory (`256 MiB`)**: `inspect_artifact` streams the full file in `64 KiB` chunks for complete SHA-256 chain-of-custody hashing while capping the in-memory structural buffer at `MAX_ARTIFACT_READ_BYTES` (`256 MiB`), emitting an explicit truncation warning for oversized images.
-2. **Magic-First Sniffing (`64 B`)**: `android2rust-report::parse_log_file_to_run_result` reads a `64`-byte header first to route binary artifacts (`ANDROID BACKUP`, `SQLite format 3\0`, `PK\x03\x04`, `PK\x05\x06`, `dex\n`, `AXML`) directly to `InspectArtifact` without double-reading multi-GB blobs.
-3. **Bounded Decompression**: `read_bounded` enforces hard caps of `128 MiB` (`MAX_AB_DECOMPRESS_BYTES`) on `.ab` zlib streams and `32 MiB` (`MAX_ZIP_ENTRY_DECOMPRESS_BYTES`) on individual ZIP/APK entries.
-4. **APK Signature Block & SQLite Companion Correlation**: Parses `APK Sig Block 42` (`v2`, `v3`, `v3.1`, `SourceStamp-v1`/`v2`), inspects SQLite `freelist_page_count` / `user_version` / `application_id`, and streams sibling `-wal`, `-shm`, and `-journal` files for frame counts and independent SHA-256 digests.
+1. **Streaming Dual Digests + Bounded Memory (`256 MiB`)**: `inspect_artifact` streams the full file in `64 KiB` chunks for complete SHA-256 + SHA-512 chain-of-custody hashing while capping the in-memory structural buffer at `MAX_ARTIFACT_READ_BYTES` (`256 MiB`), emitting an explicit truncation warning for oversized images.
+2. **Magic-First Sniffing (`64 B`)**: `android2rust-report::parse_log_file_with_options` reads a `64`-byte header first to route binary artifacts (`ANDROID BACKUP`, `SQLite format 3\0`, `PK\x03\x04`, `PK\x05\x06`, `dex\n`, `ABX\0`, `AXML`) directly to `InspectArtifact` without double-reading multi-GB blobs.
+3. **Bounded Decompression & Crypto Caps**: `read_bounded` enforces hard caps of `128 MiB` (`MAX_AB_DECOMPRESS_BYTES`) on `.ab` zlib streams, `64 MiB` (`MAX_BUGREPORT_TEXT_BYTES`) on `bugreport` text, and `32 MiB` (`MAX_ZIP_ENTRY_DECOMPRESS_BYTES`) on individual ZIP/APK entries; `ab_crypto` rejects forged `.ab` headers exceeding `MAX_PBKDF2_ROUNDS` (`2,000,000`).
+4. **APK Signature Block & SQLite Companion Correlation**: Parses `APK Sig Block 42` (`v2`, `v3`, `v3.1`, `SourceStamp-v1`/`v2`), extracts AXML manifest security metadata, inspects SQLite `freelist_page_count` / `user_version` / `application_id`, and streams sibling `-wal`, `-shm`, and `-journal` files for frame counts and independent SHA-256 digests.

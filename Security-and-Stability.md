@@ -24,12 +24,15 @@ Commercial mobile forensics tools have historically suffered from memory-corrupt
 - **Compile-Time `#![forbid(unsafe_code)]`**: Every workspace crate that parses untrusted bytes, spawns device tools, renders reports, serves MCP requests, or drives the CLI/Iced UI (`android2rust-core`, `android2rust-runner`, `android2rust-report`, `android2rust-mcp`, `android2rust-cli`, and `android2rust-iced`) compiles under `#![forbid(unsafe_code)]`. Raw pointer/FFI calls live solely in `android2rust-win32` (`SendMessage`).
 - **Zero Untrusted Subprocess Execution**: Inspecting `.apk`, `.ab`, SQLite `.db`, `shared_prefs` XML, directories, or text dumps executes **100% in safe Rust** without invoking Java (`abe.jar`), `aapt2`, or `sqlite3`.
 - **Streaming Chain-of-Custody & Memory Caps**:
-  - `read_artifact_streaming` hashes the **entire file** via `64 KiB` chunks for `ForensicReport::sha256` while capping the in-memory structural inspection buffer at `MAX_ARTIFACT_READ_BYTES` (`256 MiB`) and adding an explicit warning when a larger artifact is truncated.
+  - `read_artifact_streaming` hashes the **entire file** via `64 KiB` chunks for dual `ForensicReport::sha256` + `ForensicReport::sha512` while capping the in-memory structural inspection buffer at `MAX_ARTIFACT_READ_BYTES` (`256 MiB`) and adding an explicit warning when a larger artifact is truncated.
   - Directory traversal uses `WalkDir::new(dir).follow_links(false)` to prevent symlink loops.
   - Archive/TAR/directory entry collection is bounded by `ForensicOptions::max_entries` (default `2000`, `>= 10` configurable in UI).
   - Recursive inspection of SQLite `.db` and `AndroidManifest.xml` entries inside `.ab` TAR streams is capped at `32 MiB` per nested entry.
-- **Decompression-Bomb Guards (`read_bounded`)**:
-  - `.ab` zlib payload inflation stops cleanly at `MAX_AB_DECOMPRESS_BYTES` (`128 MiB`) and emits a truncation warning if exceeded.
+  - `adb bugreport` main text inspection (`bugreport.rs`) is bounded by `MAX_BUGREPORT_TEXT_BYTES` (`64 MiB`), while binary ABX/AXML parsers bound interned strings (`MAX_ABX_INTERNED = 65_535`, `MAX_ABX_TOKENS = 200_000`) and resource string pools (`MAX_AXML_STRINGS = 200_000`, `MAX_AXML_ATTRS = 512`).
+- **Decompression-Bomb & Crypto DoS Guards**:
+  - `.ab` zlib payload inflation (`read_bounded`) stops cleanly at `MAX_AB_DECOMPRESS_BYTES` (`128 MiB`) and emits a truncation warning if exceeded.
+  - Encrypted `.ab` decryption (`ab_crypto.rs`) rejects headers declaring `rounds == 0` or `> MAX_PBKDF2_ROUNDS` (`2,000,000`) to prevent CPU exhaustion from forged headers.
+  - `ForensicOptions::ab_password` is annotated with `#[serde(skip)]`, ensuring passphrases are never serialized into `.a2r` recipes, `profiles.json`, JSON reports, or MCP responses.
   - Individual APK/ZIP entry decompression stops at `MAX_ZIP_ENTRY_DECOMPRESS_BYTES` (`32 MiB`).
 - **Archive Tamper, Spoofing & Polyglot Detection**:
   - **`detect_suspicious_entry_name` (ZIP/APK & TAR paths + TAR symlink targets)**: Flags parent-directory traversal (`..` Zip-Slip), embedded `NUL` bytes, absolute or Windows drive-qualified paths (`/`, `\`, `C:`), and Unicode BiDi override/isolate controls (`U+202A..U+202E`, `U+2066..U+2069`).
@@ -37,12 +40,12 @@ Commercial mobile forensics tools have historically suffered from memory-corrupt
   - **Janus Polyglot Check**: Detects `dex\n` headers and nonzero preambles before the first ZIP Local File Header (`CVE-2017-13156`-style APKs).
 
 ## 3. Chain-of-Custody Integrity, Report CSP & Companion Files
-- **Artifact & SQLite Companion Digests**: `ForensicReport::sha256` computes the lowercase SHA-256 hash of inspected artifact files; `inspect_sqlite_companion_files` automatically hashes sibling `-wal`, `-shm`, and `-journal` files and parses `-wal` frame counts without needing write access.
-- **Execution Stream Digest**: `RunResult::log_sha256` hashes every streamed line of execution/inspection output and is embedded into HTML, JSON (`android2rust.audit.v1`), and Markdown reports.
+- **Artifact & SQLite Companion Digests**: `ForensicReport::sha256` and `ForensicReport::sha512` compute dual digests of inspected artifact files; `inspect_sqlite_companion_files` automatically hashes sibling `-wal`, `-shm`, and `-journal` files and parses `-wal` frame counts without needing write access.
+- **Execution Stream Digest & Case Provenance**: `RunResult::log_sha256` and `RunResult::log_sha512` hash every streamed line of execution/inspection output alongside optional `CaseMetadata` (`case_id`, `evidence_id`, `examiner`) across HTML, JSON (`android2rust.audit.v1`), Markdown, and CSV/JSONL timelines.
 - **Strict HTML Report CSP**: Generated HTML reports inject `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none';">`, blocking outbound fetches, frames, plugins, and form exfiltration even when opened on an internet-connected workstation.
 
 ## 4. Process Hygiene, Binary Mitigations & Atomic Persistence
-- **Windows MSVC Exploit Mitigations**: Official `x86_64-pc-windows-msvc` releases compile with `-C control-flow-guard=on -C link-arg=/CETCOMPAT` (CFG + CET Shadow Stack) and bundle `SBOM-crates.txt`.
+- **Windows MSVC Exploit Mitigations**: Official `x86_64-pc-windows-msvc` releases compile with `-C link-arg=/STACK:16777216 -C control-flow-guard=on -C link-arg=/CETCOMPAT` (16 MiB stack + CFG + CET Shadow Stack) and bundle `SBOM-crates.txt`.
 - **Windows Quoting**: `quote_windows_arg` handles shell metacharacters, embedded quotes, and trailing backslashes (`C:\` -> `"C:\\"`) per Windows `CommandLineToArgvW` rules.
 - **No Console Flash**: Windows child processes (`adb`, `fastboot`, `taskkill`) are spawned with `CREATE_NO_WINDOW` (`0x0800_0000`).
 - **Two-Stage Cancellation**: CLI (`Ctrl+C`) and GUI **Stop** trigger `CancelToken`, terminating process trees (`taskkill /PID <pid> /T /F` on Windows; `kill -TERM` on Unix).

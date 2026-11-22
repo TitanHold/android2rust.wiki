@@ -32,7 +32,7 @@ cargo build --workspace --release
 
 ## Release Hardening & Reproducible SBOMs (`.github/workflows/release.yml`)
 
-- **Windows MSVC Exploit Mitigations (`x86_64-pc-windows-msvc`)**: Release builds inject `RUSTFLAGS="-C control-flow-guard=on -C link-arg=/CETCOMPAT"`, enabling Microsoft Control Flow Guard (CFG) and Intel/AMD Control-flow Enforcement Technology (CET) Shadow Stack compatibility on Windows release executables (`android2rust.exe`, `android2rust-win32.exe`, `android2rust-iced.exe`, `android2rust-mcp.exe`).
+- **Windows MSVC Exploit Mitigations (`x86_64-pc-windows-msvc`)**: Release builds inject `RUSTFLAGS="-C link-arg=/STACK:16777216 -C control-flow-guard=on -C link-arg=/CETCOMPAT"`, preserving the 16 MiB thread stack alongside Microsoft Control Flow Guard (CFG) and Intel/AMD Control-flow Enforcement Technology (CET) Shadow Stack compatibility on Windows release executables (`android2rust.exe`, `android2rust-win32.exe`, `android2rust-iced.exe`, `android2rust-mcp.exe`).
 - **Cryptographic Release Checksums**: Every Windows `.zip` and macOS/Linux `.tar.gz` asset ships with an individual `.sha256` file and a unified `SHA256SUMS.txt` manifest attached to the GitHub Release.
 - **Crate Dependency SBOM (`SBOM-crates.txt`)**: Both Windows (`pwsh`) and Unix packaging steps execute `cargo tree --workspace --locked` and embed `SBOM-crates.txt` inside every release archive for offline dependency auditing.
 - **Unsafe Code Gate**: Every workspace crate except the native Win32 wrapper enforces `#![forbid(unsafe_code)]` at compile time, complemented by GitHub Actions CI + CodeQL security scanning on pushes and pull requests.
