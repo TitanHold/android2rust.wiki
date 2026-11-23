@@ -55,7 +55,7 @@ Six of the seven workspace crates compile with `#![forbid(unsafe_code)]` at ever
 | Crate | `unsafe_code` Policy | Rationale |
 |---|---|---|
 | `android2rust-core` | `#![forbid(unsafe_code)]` | Binary format parsers (APK/ZIP, AXML, `.ab` zlib/TAR, SQLite 3, WAL, XML) ingest potentially hostile evidence |
-| `android2rust-runner` | `#![forbid(unsafe_code)]` | Process spawning (`adb`, `fastboot`, `scrcpy`), SHA-256 hashing, path validation |
+| `android2rust-runner` | `#![forbid(unsafe_code)]` | Process spawning (`adb`, `fastboot`), SHA-256 hashing, path validation |
 | `android2rust-report` | `#![forbid(unsafe_code)]` | Log sniffing and HTML/JSON/CSV/TXT bundle emission with strict CSP |
 | `android2rust-mcp` | `#![forbid(unsafe_code)]` | JSON-RPC stdio server and AI tool parameter dispatch |
 | `android2rust-cli` | `#![forbid(unsafe_code)]` | CLI argument parsing and stdout/JSON rendering |

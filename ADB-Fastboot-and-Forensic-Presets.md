@@ -13,4 +13,4 @@
 | `logcat-crash-snapshot` | Diagnostics | No | `adb logcat -b main -b system -b crash -v threadtime -d -t 500` |
 | `adb-pull-evidence` | Transfer | No | `adb pull -a /sdcard/Download <dest>` preserving timestamps |
 | `fastboot-flash-image` | Fastboot | **Yes** | `fastboot flash <partition> <image>` (requires confirmation / Dry-Run) |
-| `forensic-artifact-inspect` | Forensics | No | Pure-Rust offline SHA-256 & metadata audit of `.apk`, `.ab`, `.db`, XML, or dirs |
+| `forensic-artifact-inspect` | Forensics | No | Pure-Rust offline SHA-256/SHA-512 & metadata audit of .apk, .ab (encrypted/unencrypted), .db, AXML/ABX\0 XML, bugreport.zip, or dirs |
