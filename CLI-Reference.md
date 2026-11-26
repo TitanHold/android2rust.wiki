@@ -5,7 +5,7 @@ Invoking `android2rust` with no arguments launches the platform-default GUI (`an
 ## Global Flags & Signal Handling
 - `-l, --log-level <LEVEL>`: `error`, `warn` *(default)*, `info`, `debug`, `trace`. Overridden by `RUST_LOG` when set.
 - `--log-file <PATH>`: Append structured logs to a file.
-- `--mtp`: Run WPD/MTP MobileFileSearch directly when no subcommand is specified.
+- `--mtp`: Run WPD/MTP File Search directly when no subcommand is specified.
 - `-h, --help` / `-V, --version`: Show command usage or crate version (`0.1.0`).
 - **Two-Stage `Ctrl+C` Cancellation**: First `Ctrl+C` triggers `CancelToken` to terminate active child process trees cleanly; second `Ctrl+C` exits immediately with code `130`.
 

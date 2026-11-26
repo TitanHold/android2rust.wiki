@@ -7,7 +7,7 @@ Beginning with **`android2rust-wpd`**, `android2rust` integrates live **Windows 
 ## 1. CLI & Shorthand Invocation
 
 ```powershell
-# Launch MobileFileSearch directly via global shorthand flag
+# Launch WPD/MTP File Search directly via global shorthand flag
 android2rust --mtp
 
 # Enumerate connected WPD/MTP devices and storage roots
@@ -18,7 +18,7 @@ android2rust mtp search
 android2rust mobile-search
 ```
 
-All WPD/MTP tabular outputs plug into **`guap-table`** and **`guap-export`**, supporting `GetNir` filter expressions, multi-column sorting, pagination, SHA-256/SHA-512 Merkle custody manifests, and 7 export formats (`csv`, `tsv`, `json`, `jsonl`, `html`, `html-vertical`, `markdown`).
+All WPD/MTP tabular outputs plug into **`guap-table`** and **`guap-export`**, supporting `GuapQuery` filter expressions, multi-column sorting, pagination, SHA-256/SHA-512 Merkle custody manifests, and 7 export formats (`csv`, `tsv`, `json`, `jsonl`, `html`, `html-vertical`, `markdown`).
 
 ---
 
