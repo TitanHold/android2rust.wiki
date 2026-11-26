@@ -24,10 +24,10 @@ See also [smithery.yaml](https://github.com/adpaolucci/android2rust/blob/main/sm
 - `initialize` — Returns `protocolVersion: "2024-11-05"`, `capabilities.tools`, and `serverInfo` (`android2rust-mcp`).
 - `ping` — Empty `{}` heartbeat response.
 - `notifications/initialized`, `notifications/cancelled` — Notification acknowledgments (no response frame).
-- `tools/list` — Returns schemas for all 10 tools.
+- `tools/list` — Returns schemas for all 13 tools.
 - `tools/call` — Executes the requested tool with structured JSON responses and `isError` flags.
 
-## MCP Tools (10 Total)
+## MCP Tools (13 Total)
 
 | Tool Name | Arguments | Purpose |
 | :--- | :--- | :--- |
@@ -41,6 +41,9 @@ See also [smithery.yaml](https://github.com/adpaolucci/android2rust/blob/main/sm
 | `android2rust_dry_run` | `job`, `op`, `command`, `source`, `target`, `serial`, `slot`, `preset`, `ab_password`, `case_id`, `evidence_id`, `examiner` | Safe non-destructive pre-flight validation + local artifact verification. |
 | `android2rust_run` | `job`, `op`, `command`, `source`, `target`, `serial`, `slot`, `preset`, `ab_password`, `case_id`, `evidence_id`, `examiner`, `confirm_destructive` | Execute live ADB, Fastboot, or forensic jobs. **Strictly refuses** destructive jobs unless `confirm_destructive: true`. |
 | `android2rust_report` | `output` *(required)*, `format`, `timeline_output`, `log_path`, `ab_password`, `case_id`, `evidence_id`, `examiner`, `job`, `source`, `target` | Generate validated air-gapped `html`, `json`, `markdown`, `timeline-csv`, `timeline-jsonl`, or `all` audit reports (returns `log_sha256`, `log_sha512`, `files_written`, and optional `timeline_written`). |
+| `android2rust_wpd_devices` | `fixture` (optional) | Enumerate connected Windows Portable Devices (WPD/MTP) and storages or offline JSON fixture (`readOnlyHint: true`). |
+| `android2rust_mobile_file_search` | `pattern` / filters / `fixture` | Search files across connected WPD/MTP devices or directory fixtures via `guap-table` queries (`readOnlyHint: true`). |
+| `android2rust_wpd_delete` | `device_id`, `object_id`, `confirm_destructive` | Policy-gated mutating WPD/MTP object deletion; **refused** unless `allow_mutating` + `confirm_destructive` gates are satisfied. |
 
 ## Safety Refusal Gate Example
 

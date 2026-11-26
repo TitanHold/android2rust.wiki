@@ -13,6 +13,7 @@
 | **Audit & Timeline Exports** | Live Console buttons (`HTML...`, `TL CSV`, `TL JSONL`, `All...`) + File menu (`HTML`, `JSON`, `Markdown`, `Timeline CSV`, `Timeline JSONL`, `Bundle All`) | Live Console & History buttons (`HTML`, `JSON`, `MD`, `Timeline CSV`, `Timeline JSONL`, `All Bundle`) |
 | **Workspace Tabs** | Designer & Diagnostics, ADB & Packages, Transfer & Logcat, Fastboot & Flash, Forensics & Artifacts, Live Console & Records, Batch & History | Designer, ADB & Packages, Transfer & Logcat, Fastboot & Flash, Forensic Inspector, Live Console & Records, Batch Queue, History & Reports |
 | **Destructive Guard** | Native Win32 `MessageBox` (Yes = Execute, No = Dry-Run First, Cancel = Abort) | Modal overlay (`Run Safe Dry-Run First`, `Cancel`, `Execute Destructive Job`) |
+| **WPD / MTP & `guap-kit` Views** | Native virtualized WPD/MTP search & `guap-export` integration alongside Forensics tabs | Cross-platform `guap-gui-iced` `IcedDataGrid` panels for WPD/MTP offline & live search |
 
 ## Launching
 

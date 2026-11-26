@@ -1,14 +1,15 @@
 # Workspace Architecture
 
-`android2rust` is structured as a modular **7-crate Cargo workspace** (`edition = "2024"`, MSRV `1.89`, resolver `2`), templated directly on `robocopy2rust`.
+`android2rust` is structured as a modular **8-crate Cargo workspace** (`edition = "2024"`, MSRV `1.89`, resolver `2`), integrating `guap-kit` (`guap-table`, `guap-export`, `guap-mcp`, `guap-gui-*`) while keeping ADB/Fastboot, offline forensics, and WPD/MTP cleanly modular.
 
 ```mermaid
 flowchart LR
     CORE["android2rust-core<br/>AndroidJob, Quoting, Parsers, Validator,<br/>Status Decoder, APK/.ab/SQLite Forensics, Presets"]
     RUNNER["android2rust-runner<br/>Platform-Tools Probe, Streaming Runner,<br/>Dry-Run Simulator, Forensic Executor, SHA-256"]
     REPORT["android2rust-report<br/>Air-gapped HTML / JSON / MD,<br/>Artifact & Log Importer"]
-    MCP["android2rust-mcp<br/>JSON-RPC 2.0 stdio Server<br/>10 Tools + Safety Guard"]
-    CLI["android2rust-cli<br/>12 Subcommands + Dual GUI Launcher"]
+    WPD["android2rust-wpd<br/>Windows Portable Devices (WPD/MTP),<br/>Offline Directory Fixtures, Search & Copy-Out"]
+    MCP["android2rust-mcp<br/>JSON-RPC 2.0 stdio Server<br/>13 Tools + Safety Guard"]
+    CLI["android2rust-cli<br/>14 Subcommands + Dual GUI Launcher"]
     WIN32["android2rust-win32<br/>Native WinSafe 0.0.29 GUI<br/>Windows Default"]
     ICED["android2rust-iced<br/>Iced 0.14 Cross-Platform GUI<br/>Linux, macOS, Windows"]
 
@@ -18,16 +19,20 @@ flowchart LR
     MCP --> CORE
     MCP --> RUNNER
     MCP --> REPORT
+    MCP --> WPD
     CLI --> CORE
     CLI --> RUNNER
     CLI --> REPORT
+    CLI --> WPD
     CLI --> MCP
     WIN32 --> CORE
     WIN32 --> RUNNER
     WIN32 --> REPORT
+    WIN32 --> WPD
     ICED --> CORE
     ICED --> RUNNER
     ICED --> REPORT
+    ICED --> WPD
 ```
 
 ## 1. `android2rust-core`
@@ -42,15 +47,16 @@ flowchart LR
   - APK/ZIP Central Directory, `APK Sig Block 42` (`v2`/`v3`/`v3.1`/SourceStamp), Local-vs-Central & Zip-Slip/BiDi/Janus checks, SQLite 3 (`freelist_page_count`, `user_version`, `application_id`, companion `-wal`/`-shm`/`-journal` hashing + frame counts), TAR USTAR mtimes, `shared_prefs` epochs, and `logcat` timestamping.
 - **`validation.rs`, `status_code.rs`, `presets.rs`, `profiles.rs`**: Validation diagnostics, Android/ADB/Fastboot status decoder, 8 built-in presets, and atomic `ProfileStore` under `%APPDATA%\android2rust`.
 
-## 2. `android2rust-runner`, `android2rust-report`, `android2rust-mcp`, `android2rust-cli` & Dual GUIs
+## 2. `android2rust-runner`, `android2rust-report`, `android2rust-wpd`, `android2rust-mcp`, `android2rust-cli` & Dual GUIs
 - **`android2rust-runner`**: Locates `adb` and `fastboot` across `PATH`, `ANDROID_HOME`, `ANDROID_SDK_ROOT`, and standard SDK directories; streams `\r`/`\n` lines with `CREATE_NO_WINDOW` on Windows; parses devices, properties, packages, transfer `%`, logcat, and fastboot progress; executes Dry-Run pre-flight and offline forensic jobs directly with dual `log_sha256` / `log_sha512` and `CaseMetadata`.
 - **`android2rust-report`**: Emits self-contained air-gapped HTML, JSON (`android2rust.audit.v1`), Markdown reports, and chronological CSV/JSONL timelines (`report::timeline`) from live runs, logs, or raw `.apk`/`.ab`/`ABX`/`bugreport.zip`/`.db` artifacts.
-- **`android2rust-mcp`**: Exposes 10 JSON-RPC 2.0 tools over `stdio` (`2024-11-05`) with strict `confirm_destructive: true` enforcement plus case provenance, `.ab` passphrase, and timeline export parameters.
-- **`android2rust-cli`, `android2rust-win32`, `android2rust-iced`**: Unified 12-subcommand CLI and twin native desktop consoles.
+- **`android2rust-wpd`**: Live Windows Portable Devices (WPD/MTP) device enumeration, regex/wildcard/size search, copy-out, and policy-gated deletion, with deterministic offline JSON/directory fixture support on Linux and macOS (`guap-table` + `guap-export` integration).
+- **`android2rust-mcp`**: Exposes 13 JSON-RPC 2.0 tools over `stdio` (`2024-11-05`) with strict `confirm_destructive: true` enforcement plus case provenance, `.ab` passphrase, timeline export, and WPD/MTP search parameters.
+- **`android2rust-cli`, `android2rust-win32`, `android2rust-iced`**: Unified 14-subcommand CLI and twin native desktop consoles.
 
 ## Memory-Safety Boundary (`#![forbid(unsafe_code)]`)
 
-Six of the seven workspace crates compile with `#![forbid(unsafe_code)]` at every crate root (`core`, `runner`, `report`, `mcp` lib + bin, `cli`, and `iced`):
+Six of the eight workspace crates compile with `#![forbid(unsafe_code)]` at every crate root (`core`, `runner`, `report`, `mcp` lib + bin, `cli`, and `iced`), while `android2rust-wpd` enforces `#![deny(unsafe_code)]` outside bounded WPD/MTP COM interop:
 
 | Crate | `unsafe_code` Policy | Rationale |
 |---|---|---|
@@ -60,6 +66,7 @@ Six of the seven workspace crates compile with `#![forbid(unsafe_code)]` at ever
 | `android2rust-mcp` | `#![forbid(unsafe_code)]` | JSON-RPC stdio server and AI tool parameter dispatch |
 | `android2rust-cli` | `#![forbid(unsafe_code)]` | CLI argument parsing and stdout/JSON rendering |
 | `android2rust-iced` | `#![forbid(unsafe_code)]` | Cross-platform desktop GUI |
+| `android2rust-wpd` | `#![deny(unsafe_code)]` | Windows Portable Devices (WPD/MTP) search & COM wrapper |
 | `android2rust-win32` | Restricted to Win32 FFI only | Native Windows Common Controls windowing (`SendMessage` marshaling) |
 
 ## Hardened Offline Forensic Pipeline (`forensics.rs`)

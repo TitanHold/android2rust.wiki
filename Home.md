@@ -40,7 +40,7 @@ android2rust parse 'adb -s R58M123 install -r -g app.apk' --json
 # Decode an Android / ADB / Fastboot status or exit code
 android2rust decode INSTALL_FAILED_VERSION_DOWNGRADE
 
-# Start the stdio MCP server (10 structured tools)
+# Start the stdio MCP server (13 structured tools)
 android2rust mcp
 ```
 
@@ -48,13 +48,14 @@ android2rust mcp
 
 ## Wiki Directory
 
-- **[Workspace Architecture](Architecture)** — 7-crate dependency graph, `AndroidJob` schema, quoting engine, pure-Rust forensic parsers, streaming runner, and persistence store.
+- **[Workspace Architecture](Architecture)** — 8-crate dependency graph (`android2rust-wpd` + `guap-kit`), `AndroidJob` schema, quoting engine, pure-Rust forensic parsers, streaming runner, and persistence store.
 - **[Dual-GUI Guide (Win32 & Iced)](Dual-GUI-Guide)** — Launcher behavior, ComCtl v6 manifest/resources, `run_ui_thread` live stream, batch queue, and Iced/WinSafe parity.
 - **[GUI Framework Decision & Comparison](GUI-Framework-Decision-and-Comparison)** — Why `android2rust` pairs native WinSafe Win32 with Iced `0.14` (`wgpu` + `tiny-skia`).
 - **[ADB, Fastboot & Forensic Presets](ADB-Fastboot-and-Forensic-Presets)** — Complete operation matrix and all 8 built-in presets.
+- **[WPD/MTP Mobile File Search](WPD-MTP-Mobile-File-Search)** — Windows Portable Devices (`android2rust-wpd`) device enumeration, offline directory fixtures, file search, copy-out, and policy-gated deletion (`--mtp`, `mtp`, `mobile-search`).
 - **[Validation Rules & Status Codes](Validation-Rules-and-Status-Codes)** — All validation diagnostics and Android/ADB/Fastboot status code decoders.
 - **[Reports, .a2r & Script Exports](Reports-and-Forensic-Exports)** — Offline HTML/JSON/Markdown audit bundles, `.a2r` recipe codec, `.bat`, `.ps1`, `.sh`, and `schtasks`.
-- **[CLI Reference](CLI-Reference)** — Global flags, two-stage Ctrl+C handler, and all 12 subcommands.
-- **[MCP Server Guide](MCP-Server-Guide)** — JSON-RPC 2.0 `stdio` setup (`mcp.json`, Smithery) and all 10 MCP tools.
+- **[CLI Reference](CLI-Reference)** — Global flags, two-stage Ctrl+C handler, and all 14 subcommands.
+- **[MCP Server Guide](MCP-Server-Guide)** — JSON-RPC 2.0 `stdio` setup (`mcp.json`, Smithery) and all 13 MCP tools.
 - **[Building, Testing & CI/CD](Building-Testing-and-CI-CD)** — Rust `1.89+`, Linux/Windows/macOS builds, tests, GitHub Actions, `cargo-deny`, and WinGet/Homebrew packaging.
 - **[Security & Stability Considerations](Security-and-Stability)** — Destructive guards, hostile-evidence parser hardening, dual SHA-256 + SHA-512 digests, batch/CSV escaping, and RDP/VM stability.
