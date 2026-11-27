@@ -22,6 +22,6 @@
 
 ### Project Links
 - [Main Repository](https://github.com/adpaolucci/android2rust)
-- [Project Hub (`guap.ca`)](https://android2rust.guap.ca)
+- [Project Hub (`guap.ca`)](https://guap.ca/android2rust/)
 - [Releases & Checksums](https://github.com/adpaolucci/android2rust/releases)
 - [Security Advisories](https://github.com/adpaolucci/android2rust/security)

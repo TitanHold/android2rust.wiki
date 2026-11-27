@@ -3,7 +3,7 @@
 Welcome to the official documentation hub for **`android2rust`** — a **100% pure-Rust desktop GUI wrapper, bidirectional ADB/Fastboot command & `.a2r` recipe orchestrator, live telemetry runner, pure-Rust offline Android forensics workstation (`.apk`, `.ab`, SQLite `.db`, XML, logs), air-gapped audit reporter, CLI, and Model Context Protocol (MCP) server**.
 
 - **Repository:** <https://github.com/adpaolucci/android2rust>
-- **Ecosystem Hub:** <https://android2rust.guap.ca> (part of the GUAP ecosystem)
+- **Ecosystem Hub:** <https://guap.ca/android2rust/> (part of the GUAP ecosystem)
 - **Current Version:** `0.1.0` (`Rust 2024 Edition`, requires Rust `1.89+`)
 - **License:** Apache-2.0
 
