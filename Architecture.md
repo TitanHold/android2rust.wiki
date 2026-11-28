@@ -51,7 +51,7 @@ flowchart LR
 - **`android2rust-runner`**: Locates `adb` and `fastboot` across `PATH`, `ANDROID_HOME`, `ANDROID_SDK_ROOT`, and standard SDK directories; streams `\r`/`\n` lines with `CREATE_NO_WINDOW` on Windows; parses devices, properties, packages, transfer `%`, logcat, and fastboot progress; executes Dry-Run pre-flight and offline forensic jobs directly with dual `log_sha256` / `log_sha512` and `CaseMetadata`.
 - **`android2rust-report`**: Emits self-contained air-gapped HTML, JSON (`android2rust.audit.v1`), Markdown reports, and chronological CSV/JSONL timelines (`report::timeline`) from live runs, logs, or raw `.apk`/`.ab`/`ABX`/`bugreport.zip`/`.db` artifacts.
 - **`android2rust-wpd`**: Live Windows Portable Devices (WPD/MTP) device enumeration, regex/wildcard/size search, copy-out, and policy-gated deletion, with deterministic offline JSON/directory fixture support on Linux and macOS (`guap-table` + `guap-export` integration).
-- **`android2rust-mcp`**: Exposes 13 JSON-RPC 2.0 tools over `stdio` (`2024-11-05`) with strict `confirm_destructive: true` enforcement plus case provenance, `.ab` passphrase, timeline export, and WPD/MTP search parameters.
+- **`android2rust-mcp`**: Exposes 13 JSON-RPC 2.0 tools (`9` read-only + `4` mutating) over `stdio` (`2024-11-05`) with default `ReadOnlyOnly` (`-32003`) policy gating, `--dry-run-only` preview mode, and `--allow-mutating` + `confirm_destructive: true` enforcement plus case provenance, `.ab` passphrase, timeline export, and WPD/MTP search parameters.
 - **`android2rust-cli`, `android2rust-win32`, `android2rust-iced`**: Unified 14-subcommand CLI and twin native desktop consoles.
 
 ## Memory-Safety Boundary (`#![forbid(unsafe_code)]`)

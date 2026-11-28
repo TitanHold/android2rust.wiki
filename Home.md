@@ -56,6 +56,6 @@ android2rust mcp
 - **[Validation Rules & Status Codes](Validation-Rules-and-Status-Codes)** — All validation diagnostics and Android/ADB/Fastboot status code decoders.
 - **[Reports, .a2r & Script Exports](Reports-and-Forensic-Exports)** — Offline HTML/JSON/Markdown audit bundles, `.a2r` recipe codec, `.bat`, `.ps1`, `.sh`, and `schtasks`.
 - **[CLI Reference](CLI-Reference)** — Global flags, two-stage Ctrl+C handler, and all 14 subcommands.
-- **[MCP Server Guide](MCP-Server-Guide)** — JSON-RPC 2.0 `stdio` setup (`mcp.json`, Smithery) and all 13 MCP tools.
-- **[Building, Testing & CI/CD](Building-Testing-and-CI-CD)** — Rust `1.89+`, Linux/Windows/macOS builds, tests, GitHub Actions, `cargo-deny`, and WinGet/Homebrew packaging.
+- **[MCP Server Guide](MCP-Server-Guide)** — JSON-RPC 2.0 `stdio` setup (`mcp.json`, Smithery), `ReadOnlyOnly` (`-32003`) / `--dry-run-only` / `--allow-mutating` policy gates, and all 13 MCP tools (`9` read-only + `4` mutating).
+- **[Building, Testing & CI/CD](Building-Testing-and-CI-CD)** — Rust `1.89+`, Linux/Windows/macOS builds, tests, GitHub Actions, CodeQL, `cargo-deny`, Policy G10 releases, and WinGet/Homebrew packaging.
 - **[Security & Stability Considerations](Security-and-Stability)** — Destructive guards, hostile-evidence parser hardening, dual SHA-256 + SHA-512 digests, batch/CSV escaping, and RDP/VM stability.

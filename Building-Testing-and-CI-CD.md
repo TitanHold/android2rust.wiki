@@ -14,9 +14,10 @@ cargo build --workspace --release
 
 On **Linux**, install the GTK/X11/Wayland/Mesa development packages listed in `.github/workflows/ci.yml` so `rfd` and `iced` link cleanly.
 
-## GitHub Actions & Packaging
-- **`.github/workflows/ci.yml`**: Cross-platform matrix (`ubuntu-latest`, `windows-latest`, `macos-latest`) plus `cargo-deny` advisory/license/source auditing.
-- **`.github/workflows/release.yml`**: Multi-target release archive builder producing `.zip`/`.tar.gz`, `SHA256SUMS.txt`, and GitHub Releases on `v*` tags.
+## GitHub Actions, CodeQL & Policy G10 Releases
+- **`.github/workflows/ci.yml`**: Cross-platform matrix (`ubuntu-latest`, `windows-latest`, `macos-latest`) plus `cargo-deny` (`advisories bans licenses sources`) auditing.
+- **`.github/workflows/codeql.yml`**: Automated GitHub CodeQL static security scanning covering Rust source code and GitHub Actions workflows on pushes, pull requests, and weekly schedules.
+- **`.github/workflows/release.yml`**: Multi-target release archive builder governed by **GUAP Policy G10** (`YYYY.MM.DD-<h4 >` UTC date + 4-character lowercase commit SHA Git tags; Cargo SemVer `YYYY.M.D+<h4 >`) and `workflow_dispatch` with protected `release-approval` environments, producing `.zip`/`.tar.gz`, `SBOM-crates.txt`, and `SHA256SUMS.txt`.
 - **`packaging/`**: Ready-to-submit **WinGet** (`1.9.0`) and **Homebrew** manifests.
 
 ## Workspace Verification Commands

@@ -9,7 +9,7 @@ Destructive Android operations are never executed silently across any surface:
 | **`android2rust-win32`** | Native Win32 `MessageBox(YESNOCANCEL \| ICONWARNING)` on both **Run Job** and live **Run Queue** | Clicking **No** converts execution into a safe Dry-Run |
 | **`android2rust-iced`** | Modal overlay `ActiveModal::ConfirmDestructive` on both **Run (!)** and live **Run Queue** | Clicking **Run Safe Dry-Run First** runs in Dry-Run mode |
 | **`android2rust` CLI** | Refuses `android2rust run` without `-y` / `--yes` | `android2rust dry-run` |
-| **`android2rust-mcp`** | Rejects `android2rust_run` with `isError: true` unless `confirm_destructive: true` | Call `android2rust_dry_run` |
+| **`android2rust-mcp`** | Defaults to `PolicyMode::ReadOnlyOnly` (`-32003` on mutating tools: `profiles` `save`/`delete`, `run`, `report`, `wpd_delete`, and `mobile_file_search` disk writes); requires `--allow-mutating` + `confirm_destructive: true` for live execution | Start with `--dry-run-only` or call `android2rust_dry_run` |
 
 ### Operations Classified as Destructive (`AndroidJob::is_destructive`)
 - **Fastboot**: `fastboot flash`, `fastboot erase`, `fastboot format`, `fastboot flashing unlock` (wipes userdata), `fastboot flashing lock` (wipes userdata), and any Fastboot invocation passing `-w`.
