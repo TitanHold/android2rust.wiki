@@ -31,7 +31,7 @@ Invoking `android2rust` with no arguments launches the platform-default GUI (`an
 8. **`run [-y|--yes] [--report <OUT>] [--report-format ...] [--timeline <FILE>] [--password <PASS>] [--case-id <ID>] [--evidence-id <ID>] [--examiner <NAME>] [--json]`** — Execute a job with live streaming telemetry, stderr/status auto-decoding, persistent run history, and mandatory `--yes` confirmation for destructive operations.
 9. **`profile <ACTION>`** — Manage `%APPDATA%\android2rust\profiles.json`: `list [--json]`, `show <NAME> [--json]`, `save <NAME> [--description ...]`, `delete <NAME>`, `import-recipe <NAME> <FILE>`, `export-recipe <NAME> <OUT>`.
 10. **`report --log-file <PATH> --output <OUT> [--format html|json|markdown|timeline-csv|timeline-jsonl|all] [--timeline <FILE>] [--password <PASS>] [--case-id <ID>] [--evidence-id <ID>] [--examiner <NAME>]`** — Convert existing ADB/Fastboot logs or binary Android artifacts into air-gapped audit bundles and chronological timelines.
-11. **`mcp`** — Start the JSON-RPC 2.0 `stdio` MCP server (`android2rust-mcp`, 13 tools).
+11. **`mcp`** — Start the JSON-RPC 2.0 `stdio` MCP server (`android2rust-mcp`, 13 tools, `ReadOnlyOnly` default, policy-first schema validation, `capabilities.experimental.guapRollback = true`).
 12. **`mtp <devices|search>`** — Search or enumerate Windows Portable Devices (WPD/MTP) and copy out matched files.
 13. **`mobile-search`** — Search files across WPD/MTP devices or an offline directory fixture (alias for `mtp search`).
 14. **`gui [--iced] [--source <PATH>] [--target <TARGET>] [--serial <SERIAL>] [--recipe <FILE>] [--profile <NAME>]`** — Launch the desktop GUI (`--iced` forces the Iced interface on Windows).

@@ -22,7 +22,7 @@ On **Linux**, install the GTK/X11/Wayland/Mesa development packages listed in `.
 
 ## Workspace Verification Commands
 
-Run the full formatting, strict lint, unit/integration test suite, and release compilation checks locally before pushing:
+Run the full formatting, strict lint, unit/integration test suite (including `android2rust-mcp` schema precedence, `RollbackSnapshot`, and `guap/rollback` tests), and release compilation checks locally before pushing:
 
 ```powershell
 cargo fmt --all -- --check

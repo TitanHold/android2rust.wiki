@@ -2,6 +2,8 @@
 
 ## Real-Time Pre-Flight Validation Rules
 
+Across the MCP surface (`android2rust-mcp`), `tools/call` enforces `-32003` policy gates **before** pre-execution JSON Schema validation (`guap_mcp::validate_against_schema` -> `-32602` invalid params), which in turn runs before `validate_job`:
+
 | Code | Severity | Meaning |
 | :--- | :--- | :--- |
 | `TRANSPORT_OVERRIDE` | Warning | Serial `-s` is set alongside `-d` (USB) or `-e` (Emulator) |
