@@ -1,5 +1,7 @@
 # `android2rust` Project Wiki
 
+> **Status: Active Development — Not Ready for Public Use.** This project is under active pre-release development; APIs, CLI flags, schemas, and packaging may change without notice.
+
 Welcome to the official documentation hub for **`android2rust`** — a **100% pure-Rust desktop GUI wrapper, bidirectional ADB/Fastboot command & `.a2r` recipe orchestrator, live telemetry runner, pure-Rust offline Android forensics workstation (`.apk`, `.ab`, SQLite `.db`, XML, logs), air-gapped audit reporter, CLI, and Model Context Protocol (MCP) server**.
 
 - **Repository:** <https://github.com/adpaolucci/android2rust>
