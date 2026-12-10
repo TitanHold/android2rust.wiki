@@ -26,7 +26,7 @@ android2rust mcp --dry-run-only        # Permit dry_run=true previews; deny live
 android2rust mcp --allow-mutating      # Permit mutating tools when confirm_destructive=true
 ```
 
-See also [smithery.yaml](https://github.com/adpaolucci/android2rust/blob/main/smithery.yaml) for Cargo build metadata and tool declarations. `RUST_LOG` is checked first at startup (`EnvFilter::try_from_default_env()`), and all server diagnostics write strictly to `stderr` so `stdout` carries clean JSON-RPC 2.0 lines only.
+See also [smithery.yaml](https://github.com/TitanHold/android2rust/blob/main/smithery.yaml) for Cargo build metadata and tool declarations. `RUST_LOG` is checked first at startup (`EnvFilter::try_from_default_env()`), and all server diagnostics write strictly to `stderr` so `stdout` carries clean JSON-RPC 2.0 lines only.
 
 ## Policy Modes & `-32003` Safety Gating
 

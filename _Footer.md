@@ -1,1 +1,1 @@
-**android2rust** (`v0.1.0`) • GUAP Ecosystem (`guap.ca`) • 8 Crates • `guap-kit` Powered • Rust 2024 Edition (1.89+) • Apache-2.0 License • [Repository](https://github.com/adpaolucci/android2rust) • [Security Policy](https://github.com/adpaolucci/android2rust/blob/main/SECURITY.md)
+**android2rust** (`v0.1.0`) • GUAP Ecosystem (`guap.ca`) • 8 Crates • `guap-kit` Powered • Rust 2024 Edition (1.89+) • Apache-2.0 License • [Repository](https://github.com/TitanHold/android2rust) • [Security Policy](https://github.com/TitanHold/android2rust/blob/main/SECURITY.md)
