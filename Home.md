@@ -12,6 +12,16 @@ Welcome to the official documentation hub for **`android2rust`** — a **100% pu
 
 > **Platform Support:** Windows (`x86_64`) and Linux (`x86_64`). macOS is currently not supported for the time being.
 
+<!-- GUAP-ALPHA-START -->
+## v1 Alpha Pre-Release & Screenshots
+
+- **Initial v1 Alpha Release (`2026.12.15-7e62`)**: [Android2Rust v1 Alpha (2026.12.15-7e62)](https://github.com/TitanHold/android2rust/releases/tag/2026.12.15-7e62) *(Windows `x86_64` static CRT + Linux `x86_64`; macOS not currently supported; Windows Sandbox verified `20/20`)*.
+
+| Native Win32 (`android2rust-win32.exe`) | Cross-Platform Iced 0.14 (`android2rust-iced`) |
+| :---: | :---: |
+| ![android2rust Win32 GUI](https://raw.githubusercontent.com/TitanHold/android2rust/main/docs/screenshots/android2rust-win32.png) | ![android2rust Iced GUI](https://raw.githubusercontent.com/TitanHold/android2rust/main/docs/screenshots/android2rust-iced.png) |
+<!-- GUAP-ALPHA-END -->
+
 ---
 
 ## Core Design Goals
