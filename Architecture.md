@@ -11,7 +11,7 @@ flowchart LR
     MCP["android2rust-mcp<br/>JSON-RPC 2.0 stdio Server<br/>13 Tools + Policy + Schema + Rollback"]
     CLI["android2rust-cli<br/>14 Subcommands + Dual GUI Launcher"]
     WIN32["android2rust-win32<br/>Native WinSafe 0.0.29 GUI<br/>Windows Default"]
-    ICED["android2rust-iced<br/>Iced 0.14 Cross-Platform GUI<br/>Linux, macOS, Windows"]
+    ICED["android2rust-iced<br/>Iced 0.14 Cross-Platform GUI<br/>Windows, Linux"]
 
     RUNNER --> CORE
     REPORT --> CORE
@@ -50,7 +50,7 @@ flowchart LR
 ## 2. `android2rust-runner`, `android2rust-report`, `android2rust-wpd`, `android2rust-mcp`, `android2rust-cli` & Dual GUIs
 - **`android2rust-runner`**: Locates `adb` and `fastboot` across `PATH`, `ANDROID_HOME`, `ANDROID_SDK_ROOT`, and standard SDK directories; streams `\r`/`\n` lines with `CREATE_NO_WINDOW` on Windows; parses devices, properties, packages, transfer `%`, logcat, and fastboot progress; executes Dry-Run pre-flight and offline forensic jobs directly with dual `log_sha256` / `log_sha512` and `CaseMetadata`.
 - **`android2rust-report`**: Emits self-contained air-gapped HTML, JSON (`android2rust.audit.v1`), Markdown reports, and chronological CSV/JSONL timelines (`report::timeline`) from live runs, logs, or raw `.apk`/`.ab`/`ABX`/`bugreport.zip`/`.db` artifacts.
-- **`android2rust-wpd`**: Live Windows Portable Devices (WPD/MTP) device enumeration, regex/wildcard/size search, copy-out, and policy-gated deletion, with deterministic offline JSON/directory fixture support on Linux and macOS (`guap-table` + `guap-export` integration).
+- **`android2rust-wpd`**: Live Windows Portable Devices (WPD/MTP) device enumeration, regex/wildcard/size search, copy-out, and policy-gated deletion, with deterministic offline JSON/directory fixture support on Linux (macOS currently unsupported) (`guap-table` + `guap-export` integration).
 - **`android2rust-mcp`**: Exposes 13 JSON-RPC 2.0 tools (`9` read-only + `4` mutating) over `stdio` (`2024-11-05`) combining a legacy dispatcher (`10` tools) and a `guap_mcp::McpServerRegistry` WPD dispatcher (`3` tools), enforcing `-32003` policy gates (`ReadOnlyOnly` default / `--dry-run-only` / `--allow-mutating` + `confirm_destructive: true`) **before** `-32602` `validate_against_schema` validation, advertising `capabilities.experimental.guapRollback = true`, and handling `guap/rollback` compensating restores (`RollbackSnapshot` / `non_restorable`). See [MCP Server Guide](MCP-Server-Guide).
 - **`android2rust-cli`, `android2rust-win32`, `android2rust-iced`**: Unified 14-subcommand CLI and twin native desktop consoles.
 

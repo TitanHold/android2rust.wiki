@@ -1,6 +1,6 @@
 # WPD / MTP Mobile File Search (`android2rust-wpd`)
 
-Beginning with **`android2rust-wpd`**, `android2rust` integrates live **Windows Portable Devices (WPD) / Media Transfer Protocol (MTP)** enumeration and mobile file searching directly alongside ADB and Fastboot workflows, with deterministic offline directory/JSON fixture fallbacks for cross-platform testing on Linux and macOS.
+Beginning with **`android2rust-wpd`**, `android2rust` integrates live **Windows Portable Devices (WPD) / Media Transfer Protocol (MTP)** enumeration and mobile file searching directly alongside ADB and Fastboot workflows, with deterministic offline directory/JSON fixture fallbacks for cross-platform testing on Linux (macOS currently unsupported).
 
 ---
 

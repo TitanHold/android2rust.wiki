@@ -1,6 +1,6 @@
 # CLI Reference (`android2rust`)
 
-Invoking `android2rust` with no arguments launches the platform-default GUI (`android2rust-win32.exe` on Windows; `android2rust-iced` on Linux/macOS).
+Invoking `android2rust` with no arguments launches the platform-default GUI (`android2rust-win32.exe` on Windows; `android2rust-iced` on Linux).
 
 ## Global Flags & Signal Handling
 - `-l, --log-level <LEVEL>`: `error`, `warn` *(default)*, `info`, `debug`, `trace`. Overridden by `RUST_LOG` when set.

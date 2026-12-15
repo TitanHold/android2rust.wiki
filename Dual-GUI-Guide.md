@@ -5,7 +5,7 @@
 | Feature / Surface | `android2rust-win32` | `android2rust-iced` |
 | :--- | :--- | :--- |
 | **Rendering Stack** | Native Win32 Common Controls (`winsafe 0.0.29`) | Iced `0.14` (`wgpu` + `tiny-skia` CPU fallback) |
-| **Platforms** | Windows (x64, default GUI) | Linux, macOS, Windows (`android2rust gui --iced`) |
+| **Platforms** | Windows (x64, default GUI) | Windows, Linux (`android2rust gui --iced`) |
 | **Zero-GPU / RDP Safety** | 100% GDI / ComCtl v6 — works over Server RDP & VMs | `ICED_BACKEND=tiny-skia` software fallback |
 | **Top Bar & Target Controls** | Operation combo, Serial, Source/Artifact File & Dir pickers (`.apk`, `.ab`, `.abx`, `.img`, `.zip`, `.db`, `.sqlite`, `.sqlite3`, `.xml`, `.log`), Target/Partition, Presets, Profiles, Dry-Run, Run, Queue +, Stop | Operation picker, Transport picker (`Auto`, `USB -d`, `Emulator -e`, `Serial -s`, `Transport ID -t`), Serial / Transport ID input, Source/Target inputs & pickers, Dry-Run, Run, Queue +, Stop, Dark/Light toggle |
 | **Command Bar & Designer** | Live `CMD:` preview, Copy, `.a2r`, `.bat`, `.ps1`, `.sh` exports, Task Scheduler (`schtasks`) with editable `/D` weekdays | Live `CMD:` preview, Copy, Import CLI modal, `.a2r`, `.bat`, `.ps1`, `.sh`, Schedule, Status Codes |

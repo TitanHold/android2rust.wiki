@@ -10,13 +10,15 @@ Welcome to the official documentation hub for **`android2rust`** — a **100% pu
 - **Current Version:** `0.1.0` (`Rust 2024 Edition`, requires Rust `1.89+`)
 - **License:** Apache-2.0
 
+> **Platform Support:** Windows (`x86_64`) and Linux (`x86_64`). macOS is currently not supported for the time being.
+
 ---
 
 ## Core Design Goals
 
 1. **Zero Heavy Runtimes:** No Electron, no WebView2/Chromium, no Node.js, and no JVM/Python runtime dependencies.
 2. **Maximum Windows Admin, VM & Server RDP Safety:** Ships **`android2rust-win32`** on native **WinSafe `0.0.29`** Win32 Common Controls — requiring zero GPU/OpenGL hardware acceleration when run elevated or over Windows Server RDP.
-3. **Full Cross-Platform Parity:** Ships **`android2rust-iced`** on **Iced `0.14`** (`wgpu` + `tiny-skia` CPU fallback) across **Linux, macOS, and Windows** (`android2rust gui --iced`).
+3. **Full Cross-Platform Parity:** Ships **`android2rust-iced`** on **Iced `0.14`** (`wgpu` + `tiny-skia` CPU fallback) across **Windows and Linux** (`android2rust gui --iced`).
 4. **Pure-Rust Offline Forensics:** Inspect `.apk` archives (`AndroidManifest.xml` AXML security flags & permissions, DEX bytecode, native `.so` ABIs, v1 + `APK Sig Block 42` v2/v3/v3.1 signatures, Janus & Zip-Slip checks), Android `.ab` backups (plain or PBKDF2/AES-256-CBC decrypted + TAR entries), Android 12+ `ABX\0`, `adb bugreport` `.zip` dumps, SQLite 3 `.db` schemas/freelist/WAL companions (`-wal`/`-shm`/`-journal`), `shared_prefs` XML keys, and `getprop`/`logcat` dumps with dual SHA-256 + SHA-512 chain-of-custody digests, case provenance (`--case-id`, `--evidence-id`, `--examiner`), and chronological CSV/JSONL timelines — without needing `adb`, `aapt2`, or `sqlite3` installed.
 5. **Safety by Default:** Non-destructive Dry-Run pre-flight previews and explicit confirmation guards across GUI, CLI (`--yes`), and MCP (`confirm_destructive: true`) for `fastboot flash`, `fastboot erase`, `fastboot format`, `fastboot flashing unlock/lock`, `adb uninstall`, `adb restore`, `adb sideload`, and dangerous shell commands.
 
@@ -25,7 +27,7 @@ Welcome to the official documentation hub for **`android2rust`** — a **100% pu
 ## Quick Start
 
 ```powershell
-# Launch the default GUI (android2rust-win32 on Windows; android2rust-iced on Linux/macOS)
+# Launch the default GUI (android2rust-win32 on Windows; android2rust-iced on Linux)
 android2rust
 
 # Launch the cross-platform Iced UI explicitly on Windows
@@ -60,5 +62,5 @@ android2rust mcp
 - **[Reports, .a2r & Script Exports](Reports-and-Forensic-Exports)** — Offline HTML/JSON/Markdown audit bundles, `.a2r` recipe codec, `.bat`, `.ps1`, `.sh`, and `schtasks`.
 - **[CLI Reference](CLI-Reference)** — Global flags, two-stage Ctrl+C handler, and all 14 subcommands.
 - **[MCP Server Guide](MCP-Server-Guide)** — JSON-RPC 2.0 `stdio` setup (`mcp.json`, Smithery), `ReadOnlyOnly` (`-32003`) / `--dry-run-only` / `--allow-mutating` policy gates, policy-first schema validation (`-32003` before `-32602`), `guap/rollback` compensating restore, and all 13 MCP tools (`9` read-only + `4` mutating).
-- **[Building, Testing & CI/CD](Building-Testing-and-CI-CD)** — Rust `1.89+`, Linux/Windows/macOS builds, tests, GitHub Actions, CodeQL, `cargo-deny`, Policy G10 releases, and WinGet/Homebrew packaging.
+- **[Building, Testing & CI/CD](Building-Testing-and-CI-CD)** — Rust `1.89+`, Windows/Linux builds, tests, GitHub Actions, CodeQL, `cargo-deny`, Policy G10 releases, and WinGet/Homebrew packaging.
 - **[Security & Stability Considerations](Security-and-Stability)** — Destructive guards, hostile-evidence parser hardening, dual SHA-256 + SHA-512 digests, batch/CSV escaping, and RDP/VM stability.
