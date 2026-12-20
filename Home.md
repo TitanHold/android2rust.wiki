@@ -7,7 +7,7 @@ Welcome to the official documentation hub for **`android2rust`** — a **100% pu
 
 - **Repository:** <https://github.com/TitanHold/android2rust>
 - **Ecosystem Hub:** <https://guap.ca/android2rust/> (part of the GUAP ecosystem)
-- **Current Version:** `0.1.0` (`Rust 2024 Edition`, requires Rust `1.89+`)
+- **Current Version:** `0.1.0` (`Rust 2024 Edition`, requires Rust `1.92+`)
 - **License:** Apache-2.0
 
 > **Platform Support:** Windows (`x86_64`) and Linux (`x86_64`). macOS is currently not supported for the time being.
@@ -72,5 +72,5 @@ android2rust mcp
 - **[Reports, .a2r & Script Exports](Reports-and-Forensic-Exports)** — Offline HTML/JSON/Markdown audit bundles, `.a2r` recipe codec, `.bat`, `.ps1`, `.sh`, and `schtasks`.
 - **[CLI Reference](CLI-Reference)** — Global flags, two-stage Ctrl+C handler, and all 14 subcommands.
 - **[MCP Server Guide](MCP-Server-Guide)** — JSON-RPC 2.0 `stdio` setup (`mcp.json`, Smithery), `ReadOnlyOnly` (`-32003`) / `--dry-run-only` / `--allow-mutating` policy gates, policy-first schema validation (`-32003` before `-32602`), `guap/rollback` compensating restore, and all 13 MCP tools (`9` read-only + `4` mutating).
-- **[Building, Testing & CI/CD](Building-Testing-and-CI-CD)** — Rust `1.89+`, Windows/Linux builds, tests, GitHub Actions, CodeQL, `cargo-deny`, Policy G10 releases, and WinGet/Homebrew packaging.
+- **[Building, Testing & CI/CD](Building-Testing-and-CI-CD)** — Rust `1.92+`, Windows/Linux builds, tests, GitHub Actions, CodeQL, `cargo-deny`, Policy G10 releases, and WinGet/Homebrew packaging.
 - **[Security & Stability Considerations](Security-and-Stability)** — Destructive guards, hostile-evidence parser hardening, dual SHA-256 + SHA-512 digests, batch/CSV escaping, and RDP/VM stability.

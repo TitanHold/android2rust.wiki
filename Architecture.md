@@ -1,6 +1,6 @@
 # Workspace Architecture
 
-`android2rust` is structured as a modular **8-crate Cargo workspace** (`edition = "2024"`, MSRV `1.89`, resolver `2`), integrating `guap-kit` (`guap-table`, `guap-export`, `guap-mcp`, `guap-gui-*`) while keeping ADB/Fastboot, offline forensics, and WPD/MTP cleanly modular.
+`android2rust` is structured as a modular **8-crate Cargo workspace** (`edition = "2024"`, MSRV `1.92`, resolver `2`), integrating `guap-kit` (`guap-table`, `guap-export`, `guap-mcp`, `guap-gui-*`) while keeping ADB/Fastboot, offline forensics, and WPD/MTP cleanly modular.
 
 ```mermaid
 flowchart LR
